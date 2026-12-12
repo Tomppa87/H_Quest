@@ -545,7 +545,7 @@ function ch4_destiny(flavor){
     `${flavor}<br><br>
      <span class="heal">THOMAS joined your party!</span><br>
      <span class="dim">Perk acquired: <b>Loved</b>. (Permanent. Cannot be unequipped. The UI does not offer the option.)</span><br><br>
-     STAT CHANGES: +2 Chaos, −1 Free Time, +∞ Love. <span class="dim">(The game pretends not to be sappy. Too late. It was always too late.)</span>`,
+     STAT CHANGES: +∞ Love. <span class="dim">(The game pretends not to be sappy. Too late. It was always too late.)</span>`,
     null, "CHAPTER 4 — US");
   cont(() => levelUp("Meeting Thomas", "A long walk. A suspicious lack of catfish. Stat changes applied.", ch4_roadtrip));
 }
@@ -566,12 +566,21 @@ function ch4_portugal(){
 }
 function pubQuiz(){
   const qs = [
-    { q: "Round 1 — MUSIC: What song was playing on the road trip, forever?",
-      a: ["Drunk in Love", "Across the Stars", "Hevonen laukkaa laitumella"],
-      c: 0, correct: "\"Drunk in Love\". Correct. Also now stuck in your head. You're welcome." },
-    { q: "Round 2 — MOVIES: The love theme from Star Wars is called…",
-      a: ["The Force Theme", "Across the Stars", "Cantina Band (slowed)"],
-      c: 1, correct: "\"Across the Stars\". Correct. John Williams, personally, is not aware of this quiz but approves in spirit." }
+    { q: "Round 1 — DISNEY: What is the name of Simba's father in The Lion King?",
+      a: ["James Earl Jones", "Mufasa", "Scar"],
+      c: 1, correct: "\"Mufasa\". Correct. (Fun fact: also the name of James Earl Jones. The quiz is not sorry for this joke.)" },
+    { q: "Round 2 — POP: Which band sang \"I Want It That Way\"?",
+      a: ["Backstreet Boys", "Westlife", "NSYNC"],
+      c: 0, correct: "\"Backstreet Boys\". Correct. Tell me why — ain't nothin' but a heartache. Points awarded." },
+    { q: "Round 3 — POP: Which artist named her albums after ages: \"19\", \"21\", \"25\"?",
+      a: ["Dido", "P!nk", "Adele"],
+      c: 2, correct: "Adele. Correct. One of those albums is basically a legal document of feelings." },
+    { q: "Round 4 — GAME OF THRONES: Which house's words are \"Winter Is Coming\"?",
+      a: ["Lannister", "Stark", "Targaryen"],
+      c: 1, correct: "\"Stark\". Correct. Winter has, in fact, come to Finland several times since then." },
+    { q: "Round 5 — HARRY POTTER: What shape is Harry's scar?",
+      a: ["A map of Finland", "A lowercase \"t\"", "A lightning bolt"],
+      c: 2, correct: "A lightning bolt. Correct. The map of Finland would have been way cooler, honestly." }
   ];
   let i = 0;
   function ask(){
@@ -665,7 +674,7 @@ function ch5_intro(){
      And later: <span class="gold">"PLAYER 3 HAS ENTERED THE GAME"</span> — L arrives.<br><br>
      <span class="dim">Perk acquired: <b>Mummy</b>. (Warning: this perk disables sleep. Totally worth it. See below.)</span>`,
     null, "CHAPTER 5 — FAMILY");
-  cont(() => levelUp("Perk acquired: MUMMY", "Birth stories are where the RESILIENT perk really comes into play. It passes. It always passes.", ch5_toddler));
+  cont(() => levelUp("Perk acquired: MUMMY", "Birth stories are where the RESILIENT perk really comes into play. It passes. It always passes.<br><br>STAT CHANGES: +2 Chaos, −1 Free Time. <span class='dim'>(Everyone saw this coming. Nobody would trade it back.)</span>", ch5_toddler));
 }
 function ch5_toddler(){
   show(
