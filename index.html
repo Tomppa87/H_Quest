@@ -404,14 +404,14 @@ function ch3_intro(){
   S.chapter = 3; save();
   show(
     `Student life. You're studying <b>Biotechnology</b>, which everyone agrees is very impressive and nobody can explain.<br><br>
-     Your apartment is cosy. There are fairy lights. There is a plan for the week. There is tea.<br><br>
+     Your apartment is cosy. There is a plan for the week. There is tea. There is also, technically, furniture — but only the strictly necessary kind, because minimalism isn't a phase, it's a lifestyle with excellent storage.<br><br>
      <span class="dim">This is the cosy part of the chapter. Remember it.</span>`,
     [{ label: "Sip tea. Feel invincible. ▸", action: ch3_fire },
      { label: "Sip tea. Feel suspicious. ▸", action: ch3_fire }],
     "CHAPTER 3 — STUDY MODE");
 }
 function ch3_fire(){
-  const items = ["Laptop", "Violin", "Tea mug", "Fairy lights"];
+  const items = ["Laptop", "Violin", "Tea mug", "The one decorative item"];
   const essentials = ["Laptop", "Violin"];
   let grabbed = [];
   show(
@@ -496,7 +496,7 @@ function ch3_home(){
 }
 function ch3_home2(){
   show(
-    `<span class="gold">Helena buys her own home.</span> The door opens. The fairy lights go up. The kettle boils.<br><br>
+    `<span class="gold">Helena buys her own home.</span> The door opens. She moves in with everything she owns, which takes exactly one car trip. The kettle boils. The room already looks finished.<br><br>
      ...And then, one ordinary day, there's a knock at the door. It is not a person. It is a <span class="hurt">CORPORATE ENTITY</span>.`,
     [{ label: "Answer the knock. ▸", action: ch3_boss }],
     "CHAPTER 3 — STUDY MODE");
