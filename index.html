@@ -1,0 +1,766 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>HELENA QUEST</title>
+<style>
+  :root {
+    --bg: #0b0e1a;
+    --panel: #131832;
+    --accent: #ffd166;
+    --accent2: #6ee7ff;
+    --text: #e8ecff;
+    --dim: #9aa3c7;
+    --good: #7ef29b;
+    --bad: #ff7b7b;
+    font-size: 16px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); }
+  body {
+    font-family: "Courier New", ui-monospace, monospace;
+    min-height: 100vh; min-height: 100dvh;
+    display: flex; flex-direction: column;
+  }
+  #hud {
+    background: var(--panel); border-bottom: 2px solid #2a3158;
+    padding: 8px 12px; font-size: 0.75rem; flex-shrink: 0;
+  }
+  .hud-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .chapter-name { color: var(--accent2); font-weight: bold; letter-spacing: 0.5px; }
+  .party { color: var(--dim); margin-top: 3px; }
+  .party b { color: var(--accent); }
+  .xp-wrap { background: #1c2246; border: 1px solid #3a4374; border-radius: 8px; height: 10px; margin-top: 5px; overflow: hidden; }
+  .xp-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent2), var(--accent)); transition: width .6s ease; }
+  #stage {
+    flex: 1; padding: 16px 16px 96px; max-width: 640px; width: 100%; margin: 0 auto;
+  }
+  .scene-label { color: var(--dim); font-size: 0.72rem; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 6px; }
+  .text { line-height: 1.6; margin: 0 0 14px; white-space: pre-wrap; }
+  .text .dim { color: var(--dim); }
+  .text .gold { color: var(--accent); }
+  .text .heal { color: var(--good); }
+  .text .hurt { color: var(--bad); }
+  .choices { display: flex; flex-direction: column; gap: 10px; }
+  .choices button, .action-btn {
+    font-family: inherit; font-size: 0.95rem; text-align: left;
+    background: #1a2044; color: var(--text);
+    border: 2px solid #3a4374; border-radius: 10px;
+    padding: 12px 14px; cursor: pointer; transition: transform .08s, border-color .2s;
+  }
+  .choices button:active, .action-btn:active { transform: scale(0.98); border-color: var(--accent); }
+  .choices button:disabled { opacity: 0.4; }
+  #continue-bar {
+    position: fixed; left: 0; right: 0; bottom: 0;
+    background: linear-gradient(transparent, var(--bg) 30%);
+    padding: 20px 16px 16px; text-align: center; display: none;
+  }
+  #continue-bar button {
+    font-family: inherit; font-size: 1rem; font-weight: bold;
+    background: var(--accent); color: #1a1a2e; border: none; border-radius: 12px;
+    padding: 12px 34px; cursor: pointer;
+  }
+  .title-screen { text-align: center; padding-top: 8vh; }
+  .game-logo {
+    font-size: clamp(2rem, 9vw, 3.4rem); font-weight: bold; letter-spacing: 4px;
+    color: var(--accent); text-shadow: 3px 3px 0 #7a4b00, 6px 6px 0 rgba(255,209,102,.25);
+    margin: 0 0 4px; animation: glow 2s infinite alternate;
+  }
+  @keyframes glow { from { text-shadow: 3px 3px 0 #7a4b00; } to { text-shadow: 3px 3px 0 #7a4b00, 0 0 22px rgba(255,209,102,.6); } }
+  .subtitle { color: var(--accent2); font-size: 0.85rem; letter-spacing: 3px; margin-bottom: 26px; }
+  .subtitle::after { content: "▌"; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .press { font-size: 1rem; background: var(--accent); color: #1a1a2e; border: none; border-radius: 12px; padding: 14px 30px; font-weight: bold; cursor: pointer; font-family: inherit; }
+  .tiny-note { color: var(--dim); font-size: 0.7rem; margin-top: 20px; }
+  .overlay {
+    position: fixed; inset: 0; background: rgba(5,8,20,0.88);
+    display: none; align-items: center; justify-content: center; flex-direction: column; z-index: 10;
+  }
+  .overlay.show { display: flex; }
+  .levelup-big {
+    font-size: clamp(1.6rem, 8vw, 2.6rem); font-weight: bold; color: var(--accent);
+    letter-spacing: 3px; animation: pop .5s ease; text-align: center; padding: 0 20px;
+  }
+  .levelup-sub { color: var(--accent2); margin-top: 12px; text-align: center; padding: 0 30px; line-height: 1.5; }
+  @keyframes pop { 0% { transform: scale(0.2); opacity: 0; } 70% { transform: scale(1.15); } 100% { transform: scale(1); } }
+  .hp-bar { background: #2a1030; border: 1px solid #7a3a6a; border-radius: 8px; height: 12px; overflow: hidden; margin: 6px 0 12px; }
+  .hp-fill { height: 100%; background: linear-gradient(90deg, #ff5f7e, #ff9b7e); transition: width .4s; width: 100%; }
+  .boss-name { color: var(--bad); font-weight: bold; letter-spacing: 2px; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .action-btn { font-size: 0.85rem; flex: 1 1 40%; text-align: center; }
+  .action-btn:disabled { opacity: .35; }
+  .keys { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+  .keys button {
+    font-family: inherit; font-size: 0.9rem; width: 44px; height: 44px; border-radius: 8px;
+    border: 2px solid #3a4374; background: #1a2044; color: var(--text); cursor: pointer;
+  }
+  .keys button:active { background: var(--accent); color: #1a1a2e; }
+  .melody-hint { color: var(--dim); font-size: 0.75rem; }
+  .toast {
+    position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+    background: var(--panel); border: 2px solid var(--accent); border-radius: 10px;
+    padding: 10px 16px; font-size: 0.8rem; z-index: 20; display: none; max-width: 90vw; text-align: center;
+  }
+  .notes { color: var(--accent); }
+  .credits-roll { line-height: 2; text-align: center; }
+  .credits-roll .role { color: var(--dim); font-size: 0.75rem; letter-spacing: 2px; }
+  .credits-roll .name { color: var(--accent); font-weight: bold; margin-bottom: 14px; }
+</style>
+</head>
+<body>
+<div id="hud">
+  <div class="hud-row"><span class="chapter-name" id="hud-chapter">HELENA QUEST</span><span id="hud-notes" class="notes">🎵 0</span></div>
+  <div class="xp-wrap"><div class="xp-fill" id="hud-xp"></div></div>
+  <div class="party" id="hud-party">Party: Helena (Lv 1)</div>
+</div>
+<div id="stage"></div>
+<div id="continue-bar"><button id="continue-btn">▸ continue</button></div>
+<div class="overlay" id="overlay"><div class="levelup-big" id="overlay-title"></div><div class="levelup-sub" id="overlay-sub"></div><button class="press" id="overlay-btn" style="margin-top:30px">OK</button></div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+// ============ STATE ============
+const S = {
+  level: 1, xp: 0, xpNext: 100, notes: 0,
+  party: ["Helena"],
+  perks: [],
+  chapter: 0,
+  carrots: 1,
+};
+function save(){ try{ localStorage.setItem("helenaQuest", JSON.stringify(S)); }catch(e){} }
+function load(){ try{ const d = JSON.parse(localStorage.getItem("helenaQuest")); if(d && typeof d.chapter === "number") Object.assign(S, d); }catch(e){} }
+
+// ============ AUDIO (WebAudio, no files) ============
+let AC = null;
+function ac(){ if(!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); return AC; }
+function tone(freq, t, dur, type, vol){
+  const c = ac(), o = c.createOscillator(), g = c.createGain();
+  o.type = type || "square"; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, c.currentTime + t);
+  g.gain.linearRampToValueAtTime(vol || 0.12, c.currentTime + t + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + t + dur);
+  o.connect(g); g.connect(c.destination);
+  o.start(c.currentTime + t); o.stop(c.currentTime + t + dur + 0.05);
+}
+const fanfare = () => { [523,659,784,1047].forEach((f,i)=>tone(f, i*0.12, 0.18, "square", 0.1)); tone(1319, 0.5, 0.35, "square", 0.1); };
+const sfxGood = () => { tone(784,0,0.1,"triangle",0.12); tone(1047,0.09,0.15,"triangle",0.12); };
+const sfxBad  = () => { tone(196,0,0.2,"sawtooth",0.08); tone(147,0.15,0.25,"sawtooth",0.08); };
+function playMelody(notes, tempo, cb){ // notes: [freq or 0, ...]
+  let t = 0;
+  notes.forEach(n => { if(n) tone(n, t, tempo*0.9, "triangle", 0.14); t += tempo; });
+  if(cb) setTimeout(cb, t*1000);
+}
+
+// "Hevonen laukkaa laitumella" — motif (placeholder melody until Thomas supplies the real one)
+const HEVONEN = [392,0,440,392,330,392,523,0,523,494,440,392,440,392,330,0];
+
+// ============ HUD ============
+function levelName(){ return "Lv " + S.level; }
+function updateHUD(chapterName){
+  document.getElementById("hud-chapter").textContent = chapterName || ("CHAPTER " + S.chapter);
+  document.getElementById("hud-notes").textContent = "🎵 " + S.notes;
+  document.getElementById("hud-xp").style.width = Math.min(100, (S.xp / S.xpNext) * 100) + "%";
+  document.getElementById("hud-party").innerHTML =
+    "Party: " + S.party.map(p => "<b>" + p + "</b>").join(", ") +
+    (S.perks.length ? " &nbsp;|&nbsp; Perks: " + S.perks.join(", ") : "");
+}
+function gainXP(amount){
+  S.xp += amount;
+  while(S.xp >= S.xpNext){ S.xp -= S.xpNext; S.level++; S.xpNext = Math.round(S.xpNext * 1.4); }
+  save(); updateHUD();
+}
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.style.display = "block";
+  clearTimeout(t._h); t._h = setTimeout(()=>{ t.style.display = "none"; }, 2600);
+}
+function bigOverlay(title, sub, cb){
+  const o = document.getElementById("overlay");
+  document.getElementById("overlay-title").innerHTML = title;
+  document.getElementById("overlay-sub").innerHTML = sub;
+  o.classList.add("show");
+  document.getElementById("overlay-btn").onclick = () => { o.classList.remove("show"); if(cb) cb(); };
+}
+function levelUp(label, sub, cb){
+  fanfare();
+  bigOverlay("⬆ LEVEL UP", label + (sub ? "<br><br>" + sub : ""), cb);
+}
+
+// ============ ENGINE ============
+const stage = document.getElementById("stage");
+const cbar = document.getElementById("continue-bar");
+const cbtn = document.getElementById("continue-btn");
+let continueCb = null;
+function show(html, choices, chapterName){
+  stage.innerHTML = '<div class="text" id="scene-text"></div>';
+  document.getElementById("scene-text").innerHTML = html;
+  if(choices){
+    const wrap = document.createElement("div"); wrap.className = "choices";
+    choices.forEach(c => {
+      const b = document.createElement("button");
+      b.innerHTML = c.label;
+      b.onclick = () => { try{ ac().resume(); }catch(e){} c.action(); };
+      wrap.appendChild(b);
+    });
+    stage.appendChild(wrap);
+    cbar.style.display = "none";
+  } else {
+    cbar.style.display = "block";
+  }
+  updateHUD(chapterName);
+  window.scrollTo(0, 0);
+}
+function cont(cb){ continueCb = cb; cbar.style.display = "block"; }
+cbtn.onclick = () => { try{ ac().resume(); }catch(e){} if(continueCb){ const f = continueCb; continueCb = null; cbar.style.display = "none"; f(); } };
+
+// ============ GAME CONTENT ============
+function titleScreen(){
+  stage.innerHTML = `
+    <div class="title-screen">
+      <div class="game-logo">HELENA<br>QUEST</div>
+      <div class="subtitle">A LIFE, IN SIX CHAPTERS</div>
+      <button class="press" id="start">▶ PRESS START</button>
+      <div class="tiny-note">${S.chapter > 0 ? "Progress found. Chapter " + S.chapter + " ready." : "Best played on a phone, wrapped in a blanket."}<br>Sound on. It's worth it.</div>
+    </div>`;
+  document.getElementById("start").onclick = () => { ac(); ch0_intro(); };
+  updateHUD("HELENA QUEST");
+}
+
+// ---- CHAPTER 0 ----
+function ch0_intro(){
+  S.chapter = 0; save();
+  show(
+    `<span class="dim">A long time ago, in a land of saunas and snow…</span><br><br>
+     In the near distant past, a girl was born who would grow up to have the world at her feet —
+     as well as excellent taste in horses, and, eventually, a questionable taste in Christmas presents.<br><br>
+     <span class="gold">This is her story. You are her.</span>`,
+    [{ label: "I was born ready. ▸", action: ch1_toy }
+    ,{ label: "Wait, I'm the hero? (yes) ▸", action: ch1_toy }],
+    "CHAPTER 0 — PROLOGUE");
+}
+
+// ---- CHAPTER 1 ----
+function ch1_toy(){
+  S.chapter = 1; save(); gainXP(20);
+  levelUp("Level " + S.level + ": Tutorial Complete-ish", "You have been born. +20 XP for showing up.", () => {
+  show(
+    `You are small. Dangerously cute. Your surroundings include: a violin and an older sister named <b class="gold">Ansku</b>.<br><br>
+     Ansku is currently taking your toy. She is bigger. She has been bigger for years. It's her whole thing.`,
+    [{ label: "Defend the toy with honor!", action: () => ch1_toyResult(true) },
+     { label: "Let her have it. Peace in our time.", action: () => ch1_toyResult(false) }],
+    "CHAPTER 1 — TUTORIAL");
+  });
+}
+function ch1_toyResult(fight){
+  if(fight){
+    sfxGood(); gainXP(15);
+    show(
+      `You deploy the ancient art of the Toddler Scream, calibrated over generations.<br><br>
+       Ansku blinks. She hands the toy back. Somewhere, a level-up chime is felt rather than heard.<br>
+       <span class="heal">ANSKU joined your party!</span> <span class="dim">(Older Sister class. Special ability: Taking Your Stuff, also Sharing Her Stuff. Eventually.)</span>`,
+      null, "CHAPTER 1 — TUTORIAL");
+    cont(ch1_music);
+  } else {
+    gainXP(15);
+    show(
+      `You let it go. Magnanimous. Regal, even.<br><br>
+       Ansku, mildly disappointed there was no battle, sits down next to you and hands you a better toy from her own stash.<br>
+       <span class="heal">ANSKU joined your party!</span> <span class="dim">(Older Sister class. Special ability: Surprising Softness, When You Least Expect It.)</span>`,
+      null, "CHAPTER 1 — TUTORIAL");
+    cont(ch1_music);
+  }
+}
+function ch1_music(){
+  show(
+    `The violin is right there. Nobody has told you yet that practicing is a chore — you think it is simply <b>the best toy in the house</b>.<br><br>
+     Soon you will write your magnum opus. It is called <span class="gold">"Hevonen laukkaa laitumella"</span>.<br><br>
+     <span class="dim">She will go on to write other songs. None will best it. It simply cannot be bested.</span>`,
+    [{ label: "🎻 Play 'Hevonen laukkaa laitumella'", action: ch1_melodyGame },
+     { label: "Give the violin a carrot instead.", action: () => {
+        if(S.carrots > 0){ S.carrots--; toast("You offer the violin a carrot. The violin, being a violin, declines. (-1 carrot. Worth a try. It will always be worth a try.)"); save(); }
+        else toast("You're out of carrots. A moment of silence.");
+        ch1_melodyGame();
+     } }],
+    "CHAPTER 1 — TUTORIAL");
+}
+function ch1_melodyGame(){
+  const F = { "C4":262,"D4":294,"E4":330,"F4":349,"G4":392,"A4":440,"B4":494,"C5":523 };
+  show(
+    `The keys glow invitingly. <span class="dim">Play whatever you feel. There are no wrong notes — you wrote the rules.</span><br>
+     <div class="melody-hint">"Hevonen laukkaa laitumella" — every performance is the definitive version.</div>
+     <div class="keys" id="keys"></div>`,
+    null, "CHAPTER 1 — TUTORIAL");
+  const keysEl = document.getElementById("keys");
+  Object.keys(F).forEach((n) => {
+    const b = document.createElement("button");
+    b.textContent = n;
+    b.onclick = () => {
+      tone(F[n], 0, 0.35, "triangle", 0.14);
+      b.style.borderColor = "#ffd166"; b.style.color = "#ffd166";
+      setTimeout(() => { b.style.borderColor = ""; b.style.color = ""; }, 250);
+    };
+    keysEl.appendChild(b);
+  });
+  cbar.style.display = "block";
+  cont(() => { S.notes++; gainXP(30); fanfare();
+    toast("🎵 Golden Note found! (1) 'Hevonen laukkaa laitumella' — the magnum opus. Unbeatable. Do not attempt to beat it.");
+    levelUp("Level " + S.level + ": Composer", "Magnum opus: complete. The critics (Ansku) say: 'play it again.' Nothing she writes after will best it. That's the lore now.", ch1_pony);
+  });
+}
+
+function ch1_pony(){
+  show(
+    `At the dinner table, a plan is announced: <b>"I want a pony."</b><br><br>
+     Everyone laughs.<br><br>
+     She does not laugh.`,
+    [{ label: "Do not laugh. ▸", action: ch2_intro }],
+    "CHAPTER 1 — TUTORIAL");
+}
+
+// ---- CHAPTER 2 ----
+function ch2_intro(){
+  S.chapter = 2; save();
+  show(
+    `Years pass. The stable yard smells of hay, leather, and destiny.<br><br>
+     You are finally here, among the horses. There is one you've been wanting to brush <b>all day</b>.<br><br>
+     Across the yard, a girl is looking after that very horse. You don't know her yet. You are about to.`,
+    [{ label: "Go and ask if you can help. ▸", action: ch2_puzzle },
+     { label: "Stay shy. Look busy. ▸", action: ch2_shy }],
+    "CHAPTER 2 — THE HORSE YEARS");
+}
+function ch2_shy(){
+  show(
+    `You umm. You aww. You study a fence post with great intensity.<br><br>
+     Then the girl walks over. "Hey — could you help me empty out the manure from the stable?"<br><br>
+     <span class="dim">Destiny has a funny sense of how people meet. It usually involves manure.</span>`,
+    null, "CHAPTER 2 — THE HORSE YEARS");
+  cont(ch2_puzzle);
+}
+function ch2_puzzle(){
+  show(
+    `Working side by side, the conversation flows like it never has before.<br><br>
+     She asks: "So — out of all the horses here, which are THE ones? Every horse girl has a ranking. Don't lie."<br><br>
+     <span class="dim">Pick the truest order. (All orders are accepted. Only one is GOLD.)</span>`,
+    [
+      { label: "1) Calitendro 2) Pirpana 3) Karkki 4) Poesia 5) Raaja", action: () => ch2_result(true, false) },
+      { label: "1) Pirpana 2) Calitendro 3) Karkki 4) Raaja 5) Poesia", action: () => ch2_result(true, true) },
+      { label: "1) Karkki (the name means CANDY, it wins by default)", action: () => ch2_result(false) }
+    ],
+    "CHAPTER 2 — THE HORSE YEARS");
+}
+function ch2_result(gold, pirpanaFirst){
+  if(gold){
+    S.notes++; gainXP(40); fanfare();
+    toast("🎵 Golden Note found! Horse ranking: confirmed, eternal, non-negotiable." + (pirpanaFirst ? " (Pirpana fans rise.)" : " (Calitendro fans rise.)"));
+  } else { gainXP(40); toast("Karkki. Named after candy. A strong and legally sound position."); }
+  show(
+    `You brush. You shovel. You laugh until your sides hurt. Somewhere between the hay bales and the manure wheelbarrow, it happens:<br><br>
+     <span class="heal">ANNA joined your party!</span><br>
+     <span class="dim">(Best Friend class. Loyalty stat: MAX. Not obtainable anywhere else in the game.)</span><br><br>
+     Anna glances at your inventory. "Is that… a carrot?"<br>
+     "It might be."<br>
+     "I'll take it." <span class="dim">(She does. Every time. Forever.)</span>`,
+    null, "CHAPTER 2 — THE HORSE YEARS");
+  cont(() => levelUp("Level " + S.level + ": Friendship Acquired", "STAT CHANGE: +100 Loyalty, +100 Chaos, manure resistance MAX.", ch3_intro));
+}
+
+// ---- CHAPTER 3 ----
+function ch3_intro(){
+  S.chapter = 3; save();
+  show(
+    `Student life. You're studying <b>Biotechnology</b>, which everyone agrees is very impressive and nobody can explain.<br><br>
+     Your apartment is cosy. There are fairy lights. There is a plan for the week. There is tea.<br><br>
+     <span class="dim">This is the cosy part of the chapter. Remember it.</span>`,
+    [{ label: "Sip tea. Feel invincible. ▸", action: ch3_fire },
+     { label: "Sip tea. Feel suspicious. ▸", action: ch3_fire }],
+    "CHAPTER 3 — STUDY MODE");
+}
+function ch3_fire(){
+  const items = ["Laptop", "Violin", "Tea mug", "Fairy lights"];
+  const essentials = ["Laptop", "Violin"];
+  let grabbed = [];
+  show(
+    `🚨 <span class="hurt">The fire alarm screams. Smoke is in the hallway. THIS IS NOT A DRILL.</span><br><br>
+     You have moments to grab what matters and get out. <span class="dim">(The exit door is always available. Nothing here can hurt the story — it can only add to it.)</span><br>
+     <div class="btn-row" id="grab-row"></div>`,
+    null, "CHAPTER 3 — STUDY MODE");
+  const row = document.getElementById("grab-row");
+  items.forEach(it => {
+    const b = document.createElement("button");
+    b.className = "action-btn"; b.textContent = "Grab: " + it;
+    b.onclick = () => {
+      grabbed.push(it); b.disabled = true; tone(600, 0, 0.08, "square", 0.1);
+      if(grabbed.length === items.length) ch3_fireOut(grabbed);
+    };
+    row.appendChild(b);
+  });
+  const exit = document.createElement("button");
+  exit.className = "action-btn"; exit.style.borderColor = "#ff7b7b"; exit.textContent = "🏃 GET OUT NOW";
+  exit.onclick = () => ch3_fireOut(grabbed);
+  row.appendChild(exit);
+  function ch3_fireOut(grabbed){
+    const got = essentials.filter(e => grabbed.includes(e)).length;
+    if(got === 2){ gainXP(50); S.notes++; fanfare(); toast("🎵 Golden Note found! (3) Priorities under pressure: laptop, violin. Solid."); }
+    else gainXP(30);
+    show(
+      `You're outside, cold air in your lungs, wrapped in someone's spare blanket. The block burns. The night is loud.<br><br>
+       But here's the thing about you that this game knows: <b>you don't burn. You relocate.</b><br><br>
+       <span class="dim">Grabbed on the way out: ${grabbed.length ? grabbed.join(", ") : "nothing but yourself (the correct loadout, actually)"}</span>`,
+      null, "CHAPTER 3 — STUDY MODE");
+    cont(ch3_respec);
+  }
+}
+function ch3_respec(){
+  show(
+    `Back at the books, something has shifted. Biotechnology is interesting, but a new tech tree has caught her eye: <b>Industrial Engineering</b>.<br><br>
+     Before the class change can be registered, the Faculty of Respecs requires one standard form of proof. A puzzle. (There is always a puzzle.)<br><br>
+     <span class="dim">RESPEC ADMISSION TEST: A factory makes berry jam. Process A fills 1 jar per 2 minutes with 3% spillage. Process B fills 1 jar per 3 minutes with 0% spillage. Which process ships more jam per hour?</span>`,
+    [
+      { label: "Process A — speed wins", action: () => respecResult(false, "30 jars, 0.9 jars spilled. Fast, leaky, honest about it.") },
+      { label: "Process B — precision wins", action: () => respecResult(true, "20 jars, zero spillage. Slow, exact, deeply satisfying.") },
+      { label: "Both, in alternating shifts, obviously", action: () => respecResult(true, "The examiners nod. Engineer brain: engaged. That's a correct answer AND a process improvement.") }
+    ],
+    "CHAPTER 3 — STUDY MODE");
+}
+function respecResult(gold, flavor){
+  gainXP(35); if(gold){ S.notes++; fanfare(); toast("🎵 Golden Note found! Respec admission test: passed."); } else toast("Marked correct with an asterisk. An engineer's first asterisk. There will be others.");
+  show(
+    `${flavor}<br><br>
+     The form is stamped. The tech tree reorganizes itself.`,
+    null, "CHAPTER 3 — STUDY MODE");
+  cont(() => levelUp("Class Changed: Biotechnologist → Industrial Engineer", "Respec complete. The game does not explain. Neither did she. She just did it.", ch3_aunt));
+}
+function ch3_aunt(){
+  show(
+    `And in the middle of all this — a phone call. A tiny new person has joined the extended party.<br><br>
+     You are an <b>AUNT</b> now. You will be the cool one. This is scientifically guaranteed.<br><br>
+     Somewhere, a door opens: your own door.`,
+    [{ label: "Open it. ▸", action: () => levelUp("Auntie Unlocked", "A niece/nephew has entered the world. Helena's aunt stat goes from MAX to MAXMAX.", ch3_home) }],
+    "CHAPTER 3 — STUDY MODE");
+}
+function ch3_home(){
+  gainXP(60);
+  levelUp("ACHIEVEMENT UNLOCKED: Homeowner", "Front door: hers. Mortgage: also hers. The bank celebrates too, in its own quiet way.", () => {
+  show(
+    `The keys are heavier than they look. That's not the metal — that's the meaning.<br><br>
+     <span class="gold">Helena buys her own home.</span> Nobody gave it to her. Nobody carried her. The girl who asked for a pony and did not laugh when everyone else did — she built a stable of her own.<br><br>
+     ...And then, one ordinary day, there's a knock at the door. It is not a person. It is a <span class="hurt">CORPORATE ENTITY</span>.`,
+    [{ label: "Answer the knock. ▸", action: ch3_boss }],
+    "CHAPTER 3 — STUDY MODE");
+  });
+}
+// ---- T-R0 BOSS ----
+let bossHP = 100, helenaHP = 100, teaCount = 2;
+function ch3_boss(){
+  bossHP = 100; helenaHP = 100; teaCount = 2;
+  show(
+    `<span class="boss-name">⚠ T-R0 ⚠</span><br><span class="dim">An entity dispatched by MAD ENGINE CORP.</span><br><br>
+     It hums with the menace of a laminated policy document.<br>
+     "CITIZEN. YOUR RESILIENCE IS NON-COMPLIANT. PLEASE STAND BY TO BE DISRUPTED."<br><br>
+     <span class="dim">(Somewhere far away, MAD Engine Corp's customer support hold music is suspiciously beautiful piano.)</span>`,
+    null, "CHAPTER 3 — BOSS: T-R0");
+  cont(bossTurnIntro);
+}
+function bossUI(msg){
+  show(
+    `<span class="boss-name">T-R0</span> — <span class="dim">MAD Engine Corp</span>
+     <div class="hp-bar"><div class="hp-fill" id="boss-hp" style="width:${bossHP}%"></div></div>
+     HELENA <span class="dim">(Lv ${S.level})</span>
+     <div class="hp-bar"><div class="hp-fill" id="me-hp" style="width:${helenaHP}%"></div></div>
+     ${msg}`,
+    null, "CHAPTER 3 — BOSS: T-R0");
+  const row = document.createElement("div");
+  row.className = "btn-row";
+  const mk = (label, fn, dis) => {
+    const b = document.createElement("button");
+    b.className = "action-btn"; b.innerHTML = label; b.onclick = fn; b.disabled = !!dis;
+    row.appendChild(b);
+  };
+  mk("⚔ Attack", () => bossHit(18, "A clean, satisfying hit. Somewhere an enginecorp middle manager flinches."));
+  mk("🎻 Bow Cleave", () => bossHit(14, "You cleave with the violin bow. The entity recoils — it has never met culture."));
+  mk("💬 Reason", () => bossHit(22, "You calmly explain, with evidence, why it is wrong. Devastating. Bureaucracy's true weakness: specifics."));
+  mk("☕ Tea (x" + teaCount + ")", () => { if(teaCount>0){ teaCount--; helenaHP = Math.min(100, helenaHP + 25); sfxGood(); toast("Tea restores 25 HP. Finnish engineering."); bossTurn(); } }, teaCount === 0);
+  mk("🏃 Flee", () => toast("Flee is disabled. She's not the fleeing type. (This button will never work. Not in this life.)"), true);
+  stage.appendChild(row);
+  cbar.style.display = "none";
+}
+function bossTurnIntro(){ bossUI("The T-R0 regards you with all the warmth of a terms-of-service popup. Your move."); }
+function bossHit(dmg, flavor){
+  bossHP = Math.max(0, bossHP - dmg); sfxGood();
+  if(bossHP === 0){
+    playMelody([392,523,659,784,1047], 0.15, () => {});
+    show(
+      `<span class="gold">T-R0 IS DEFEATED.</span><br><br>
+       It powers down with a sound like a printer giving up. Its final words: "employee… satisfaction… is… not… guaranteed…"<br><br>
+       MAD Engine Corp files a complaint. The complaint is ignored. ${flavor}`,
+      null, "CHAPTER 3 — BOSS: T-R0");
+    cont(() => {
+      S.perks.push("RESILIENT"); gainXP(80); save();
+      levelUp("PERK UNLOCKED: RESILIENT", "She's dealt with worse. She'll deal with worse again.<br><span class='dim'>(Later chapters will quietly check this perk. It always passes.)</span>", ch3_end);
+    });
+    return;
+  }
+  bossUI(flavor + " <b>T-R0 hits for " + (10 + Math.floor(Math.random()*8)) + "</b>");
+  setTimeout(bossTurn, 900);
+}
+function bossTurn(){
+  const dmg = 10 + Math.floor(Math.random()*8);
+  helenaHP = Math.max(5, helenaHP - dmg); sfxBad();
+  bossUI(`<span class="hurt">T-R0 hits you for ${dmg}.</span> It recites a synergy statement. It hurts emotionally.`);
+  if(helenaHP <= 15) toast("Low HP. Tea is a valid strategy.");
+}
+function ch3_end(){
+  show(
+    `The chapter closes. Study, fire, family, a door of her own, one defeated corporate entity.<br><br>
+     <span class="dim">Coming up next: a walk on a freezing winter day that she did not want to end.</span>`,
+    [{ label: "▸ CHAPTER 4: US", action: ch4_intro }],
+    "CHAPTER 3 — STUDY MODE");
+}
+
+// ---- CHAPTER 4 (condensed prototype) ----
+function ch4_intro(){
+  S.chapter = 4; save();
+  show(
+    `It is a freezing winter day. A walk has been arranged.<br><br>
+     He thinks she is too good to be true and is quietly braced for an elaborate catfish situation. She is, in fact, real. The two facts coexist awkwardly.<br><br>
+     The walk is supposed to be short. It lasts <b>hours</b>. He is not dressed for hours. He is dressed for one optimistic hour. He does not care.`,
+    [{ label: "Keep walking. Freeze happily. ▸", action: ch4_walk }],
+    "CHAPTER 4 — US");
+}
+function ch4_walk(){
+  show(
+    `Somewhere around hour two, he can no longer feel his ears, and has never been happier.<br><br>
+     Every choice below leads to the same place. This is what destiny looks like. It just wears different jokes.`,
+    [{ label: "\"Should we head back? It's -15.\"", action: () => ch4_destiny("She says this. He says \"we could keep going.\" They keep going.") },
+     { label: "\"Tell me more about horses.\"", action: () => ch4_destiny("He asks about horses. Regrets nothing. Loses all feeling in his hands. Worth it.") },
+     { label: "Say nothing. Just keep walking.", action: () => ch4_destiny("They walk in silence. It's the good kind. The kind you only get once, the first time.") }],
+    "CHAPTER 4 — US");
+}
+function ch4_destiny(flavor){
+  gainXP(50);
+  show(
+    `${flavor}<br><br>
+     <span class="heal">THOMAS joined your party!</span><br>
+     <span class="dim">Perk acquired: <b>Loved</b>. (Permanent. Cannot be unequipped. The UI does not offer the option.)</span><br><br>
+     STAT CHANGES: +2 Chaos, −1 Free Time, +∞ Love. <span class="dim">(The game pretends not to be sappy. Too late. It was always too late.)</span>`,
+    null, "CHAPTER 4 — US");
+  cont(() => levelUp("Meeting Thomas", "A long walk. A suspicious lack of catfish. Stat changes applied.", ch4_roadtrip));
+}
+function ch4_roadtrip(){
+  show(
+    `The road trip is around Finland, because of course it is. The playlist is immaculate. <span class="dim">(*Drunk in Love* starts. It will now trigger a memory for the rest of recorded history.)</span><br><br>
+     At <b>Ärjänsaari</b>, he famously erects the tent <b>inside out</b>, and freezes all night in a sleeping bag from <b>Lidl</b>, maintaining the persona of an Outdoor Type.<br><br>
+     The game logs this in the permanent record.`,
+    [{ label: "Continue to Portugal ▸", action: ch4_portugal }],
+    "CHAPTER 4 — US");
+}
+function ch4_portugal(){
+  show(
+    `Then: a winter in <b>Alvor, Portugal</b> — three months of fleeing the worst of the Finnish winter. Every day: tennis. Every night: pub quizzes, slightly too many drinks, and absolutely no regrets in the permanent record.<br><br>
+     <span class="dim">A short pub-quiz interlude follows. All answers are graded generously, like the real quizzes were.</span>`,
+    [{ label: "📅 ENTER THE PUB QUIZ", action: pubQuiz }],
+    "CHAPTER 4 — US");
+}
+function pubQuiz(){
+  const qs = [
+    { q: "Round 1 — MUSIC: What song was playing on the road trip, forever?",
+      a: ["Drunk in Love", "Across the Stars", "Hevonen laukkaa laitumella"],
+      c: 0, correct: "\"Drunk in Love\". Correct. Also now stuck in your head. You're welcome." },
+    { q: "Round 2 — MOVIES: The love theme from Star Wars is called…",
+      a: ["The Force Theme", "Across the Stars", "Cantina Band (slowed)"],
+      c: 1, correct: "\"Across the Stars\". Correct. John Williams, personally, is not aware of this quiz but approves in spirit." }
+  ];
+  let i = 0;
+  function ask(){
+    const item = qs[i];
+    show(item.q, item.a.map((label, idx) => ({ label, action: () => {
+      if(idx === item.c){ S.notes++; gainXP(25); sfxGood(); toast("🎵 Golden Note! " + item.correct); }
+      else { gainXP(25); toast("Wrong — but the quizmaster has had too many drinks too. Points for everyone."); }
+      i++;
+      if(i < qs.length) ask(); else quizDone();
+    }})), "CHAPTER 4 — PUB QUIZ");
+  }
+  ask();
+}
+function quizDone(){
+  show(
+    `Final quiz standings: <b>Team Us</b> — first place on a technicality, disqualifications, and charm.<br><br>
+     Winter ends. The road leads home. But this chapter has one more set piece — and it has a dress rehearsal.`,
+    [{ label: "🎸 Cue the band", action: ch4_band }],
+    "CHAPTER 4 — US");
+}
+// ---- THE GIG (bändileiri sequel) ----
+const SETLIST = [
+  { artist: "Audioslave", title: "Like a Stone", hint: "A slow-burn classic. Audioslave. The one where the room goes quiet." },
+  { artist: "Lykke Li", title: "I Follow Rivers", hint: "Nordic pop. Lykke Li. Two words, second one is wet and geographical." },
+  { artist: "Mariska", title: "Kukkurukuu", hint: "Finnish. Mariska. Sounds like a bird with a stutter." },
+  { artist: "T-Rex", title: "Cosmic Dancer", hint: "Glam rock. T-Rex. Marc Bolan asks if you can dance." }
+];
+function ch4_band(){
+  show(
+    `Some context, from the archives: she once gave a legendary gift — a band practice weekend, <b>bändileiri at Kumpulan kylätilalla</b>.<br><br>
+     What happened next: a fellow participant, <b class="gold">Vesa</b>, approached her. His 50th birthday was coming. He had a band. He needed a lead singer.<br><br>
+     She said yes. Obviously.<br><br>
+     <span class="dim">FIRST GIG LOADING… The setlist had four songs. A certain someone was the LEAD SINGER. (The game would like to remind you this is a true story.)</span>`,
+    [{ label: "🎤 Take the stage", action: bandQuiz }],
+    "CHAPTER 4 — THE GIG");
+}
+function bandQuiz(){
+  let i = 0, correct = 0;
+  function ask(){
+    if(i >= SETLIST.length){
+      const perfect = correct === SETLIST.length;
+      if(perfect){ S.perks.push("ROCKSTAR"); }
+      else { S.perks.push("LIMP BISCUIT"); }
+      gainXP(50); save();
+      show(
+        `The set ends. Vesa raises a glass. The crowd (Vesa's friends and family, all now devoted fans) cheer.<br><br>
+         ${perfect
+           ? `<span class="gold">FOUR OUT OF FOUR.</span> Perfect setlist recall.<br><br><span class="heal">PERK ACQUIRED: ROCKSTAR.</span> <span class="dim">(She was, in fact, the lead singer. This was always the perk. Now it's official.)</span>`
+           : `You remembered ${correct} out of 4. The show went on regardless, because rock and roll.<br><br><span class="heal">PERK ACQUIRED: LIMP BISCUIT.</span> <span class="dim">(Hey, it's a perk. The game stands by it. Roll with it.)</span>`}`,
+        [{ label: "▸ CHAPTER 5: FAMILY", action: ch5_intro }],
+        "CHAPTER 4 — THE GIG");
+      return;
+    }
+    const song = SETLIST[i];
+    show(
+      `SETLIST CHECK — song ${i+1} of 4.<br><br>
+       <span class="dim">"${song.hint}"</span><br><br>
+       Type the song title:`,
+      null, "CHAPTER 4 — THE GIG");
+    const form = document.createElement("div");
+    form.className = "btn-row";
+    const inp = document.createElement("input");
+    inp.type = "text"; inp.placeholder = "Song title…";
+    inp.style.cssText = "flex:1 1 100%;font-family:inherit;font-size:1rem;background:#1a2044;color:var(--text);border:2px solid #3a4374;border-radius:10px;padding:12px 14px;";
+    const b = document.createElement("button");
+    b.className = "action-btn"; b.style.flex = "1 1 100%"; b.textContent = "Lock it in";
+    b.onclick = () => {
+      const guess = inp.value.toLowerCase().replace(/[^a-z0-9]/g,"");
+      const answer = song.title.toLowerCase().replace(/[^a-z0-9]/g,"");
+      if(guess.includes(answer) || answer.includes(guess) && guess.length > 3){
+        correct++; sfxGood(); toast("✓ Correct! \"" + song.title + "\" — " + song.artist + ".");
+      } else {
+        sfxBad(); toast("✗ Nope — it was \"" + song.title + "\" by " + song.artist + ". (The real band played it better.)");
+      }
+      i++; ask();
+    };
+    form.appendChild(inp); form.appendChild(b);
+    stage.appendChild(form);
+    cbar.style.display = "none";
+    inp.focus();
+  }
+  ask();
+}
+
+// ---- CHAPTER 5 ----
+function ch5_intro(){
+  S.chapter = 5; save();
+  show(
+    `A new family home. A door that this time opens onto everyone.<br><br>
+     Then, one perfect day: <span class="gold">"PLAYER 2 HAS ENTERED THE GAME"</span> — F arrives.<br>
+     And later: <span class="gold">"PLAYER 3 HAS ENTERED THE GAME"</span> — L arrives.<br><br>
+     <span class="dim">Perk acquired: <b>Mummy</b>. (Warning: this perk disables sleep. Totally worth it. See below.)</span>`,
+    null, "CHAPTER 5 — FAMILY");
+  cont(() => levelUp("Perk acquired: MUMMY", "Birth stories are where the RESILIENT perk really comes into play. It passes. It always passes.", ch5_toddler));
+}
+function ch5_toddler(){
+  show(
+    `CURRENT QUEST: <b>Leave the house.</b> Estimated time: 4 minutes. Actual time: <span class="dim">unknown</span>.<br><br>
+     Required: shoes x2 (small, suspiciously missing), snack x1, toy x1, dignity x0.<br><br>
+     F is asking <b>"Whadi?"</b> — meaning "What is?" — about everything, including the door, the shoes, the concept of leaving, and this sentence. L is crawling and tugging on your trouser leg, which is both an opinion and a full paragraph.`,
+    [{ label: "Find the shoes. ▸", action: () => ch5_shoes(0) },
+     { label: "Answer one more " + '"Whadi?"' + " ▸", action: () => ch5_shoes(1) },
+     { label: "Pick up L (trouser leg released, new trouser leg targeted) ▸", action: () => ch5_shoes(2) }],
+    "CHAPTER 5 — FAMILY");
+}
+function ch5_shoes(path){
+  const flavor = [
+    "The shoes are in the toy kitchen. Of course they are.",
+    "\"Whadi?\" — \"Shoes.\" — \"Whadi?\" — \"Shoes, rakas.\" — \"WHADI?\" The Socratic method continues.",
+    "L is picked up. Approves. Tugs your hair instead. Progress."
+  ][path];
+  S.notes++; gainXP(40); fanfare();
+  show(
+    `${flavor}<br><br>
+     Shoes: found (x2). Snack: negotiated. Toy: non-negotiable, brought anyway. Dignity: 0, as required.<br><br>
+     <span class="gold">QUEST COMPLETE: LEFT THE HOUSE.</span> <br><span class="dim">🎵 Golden Note found! Somewhere between the door and the car, a perfect little moment happened. You had to be there. She was.</span>`,
+    null, "CHAPTER 5 — FAMILY");
+  cont(() => {
+    playMelody([523,587,659,784,880,1047], 0.2, () => {}); // gentle 'Across the Stars'-flavored rising motif
+    ch5_song();
+  });
+}
+function ch5_song(){
+  show(
+    `<span class="dim">🎵 Now playing, softly, over it all:</span><br><br>
+     <b>John Williams — "Across the Stars"</b><br><br>
+     The game is sincere for a moment. It's allowed. It earned it. Chaos and love in the same house, every day — this chapter has the best soundtrack and the worst sleep schedule.`,
+    [{ label: "▸ FINAL CHAPTER: THIS CHRISTMAS", action: ch6_intro }],
+    "CHAPTER 5 — FAMILY");
+}
+
+// ---- CHAPTER 6 ----
+function ch6_intro(){
+  S.chapter = 6; save();
+  show(
+    `December. A tree. Two small elves are supposed to be asleep. One is. The other is negotiating.<br><br>
+     The game catches up to <b>right now</b>. Christmas 2026.<br><br>
+     <span class="dim">There is one quest left.</span>`,
+    [{ label: "Begin the final quest. ▸", action: ch6_quest }],
+    "CHAPTER 6 — THIS CHRISTMAS");
+}
+function ch6_quest(){
+  show(
+    `FINAL QUEST: <b>Find the gift.</b><br><br>
+     Is it under the tree? — No.<br>
+     Is it in the kitchen? — No.<br>
+     Is it... <span class="gold">the game you've been playing this entire time?</span><br><br>
+     ✦ QUEST COMPLETE ✦<br><br>
+     The real present was the game the whole time. (She likes experiences over things. So, about the *next* experience…)`,
+    [{ label: "Reveal the next experience ▸", action: ch6_reveal }],
+    "CHAPTER 6 — THIS CHRISTMAS");
+}
+function ch6_reveal(){
+  show(
+    `🎁 After the credits: a <b>picture book of 2026 moments</b>.<br>
+     🎁 And one promise, redeemable in January: <b>an all-expenses date night</b>. Babysitter arranged. No quiz required. (Okay, maybe a quiz.)<br><br>
+     Hold on — the credits are rolling in. That's your cue.`,
+    [{ label: "∇ ROLL CREDITS", action: ch6_credits }],
+    "CHAPTER 6 — THIS CHRISTMAS");
+}
+function ch6_credits(){
+  playMelody([523,659,784,1047,784,659,523,659,784,1047,1319], 0.22, () => {});
+  show(
+    `<div class="credits-roll">
+      <div class="role">EXECUTIVE PRODUCER</div><div class="name">The Toddler</div>
+      <div class="role">CREATIVE DIRECTOR</div><div class="name">F</div>
+      <div class="role">CHIEF TROUBLEMAKER</div><div class="name">L</div>
+      <div class="role">STABLE MANAGEMENT</div><div class="name">Calitendro, Pirpana, Karkki, Poesia & Raaja</div>
+      <div class="role">LOOT DISTRIBUTION</div><div class="name">Ansku</div>
+      <div class="role">TALENT SCOUT & BAND LEADER</div><div class="name">Vesa</div>
+      <div class="role">LEAD SINGER</div><div class="name">Helena (debut: Vesa's 50th)</div>
+      <div class="role">PARTY SUPPORT</div><div class="name">Anna</div>
+      <div class="role">QUALITY ASSURANCE (HOLD MUSIC)</div><div class="name">MAD Engine Corp</div>
+      <div class="role">WRITTEN, DIRECTED, AND DEBUGGED BY</div><div class="name">Thomas</div>
+      <div class="role">STARRING</div><div class="name">Helena</div>
+    </div>
+    <br><span class="dim">Thank you for playing. Thank you for everything else, too.<br><br>❤️</span>`,
+    [{ label: "Return to Title", action: () => { S.chapter = 7; save(); titleScreen(); } }],
+    "CHAPTER 6 — THIS CHRISTMAS");
+}
+
+// ============ BOOT ============
+load();
+if(S.chapter >= 7){ titleScreen(); } else if(S.chapter === 0){ titleScreen(); } else {
+  const resumes = {1:ch1_toy,2:ch2_intro,3:ch3_intro,4:ch4_intro,5:ch5_intro,6:ch6_intro};
+  show(`<span class="dim">Welcome back. Resuming at Chapter ${S.chapter}.</span>`,
+    [{label:"Resume game ▸", action: resumes[S.chapter] || titleScreen},
+     {label:"Start over", action: ()=>{ localStorage.removeItem("helenaQuest"); location.reload ? window.location.reload() : titleScreen(); }}]);
+}
+</script>
+</body>
+</html>
