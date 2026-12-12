@@ -107,6 +107,14 @@
   .credits-roll { line-height: 2; text-align: center; }
   .credits-roll .role { color: var(--dim); font-size: 0.75rem; letter-spacing: 2px; }
   .credits-roll .name { color: var(--accent); font-weight: bold; margin-bottom: 14px; }
+  .rank-list { margin: 12px 0; }
+  .rank-item {
+    background: #1a2044; border: 1px solid #3a4374; border-left: 4px solid var(--accent);
+    border-radius: 8px; padding: 8px 12px; margin-bottom: 6px;
+    animation: rankin .3s ease;
+  }
+  @keyframes rankin { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: none; } }
+  .horse-btn { flex: 1 1 45%; text-align: center; }
 </style>
 </head>
 <body>
@@ -343,19 +351,43 @@ function ch2_puzzle(){
   show(
     `Working side by side, the conversation flows like it never has before.<br><br>
      She asks: "So — out of all the horses here, which are THE ones? Every horse girl has a ranking. Don't lie."<br><br>
-     <span class="dim">Pick the truest order. (All orders are accepted. Only one is GOLD.)</span>`,
-    [
-      { label: "1) Calitendro 2) Pirpana 3) Karkki 4) Poesia 5) Raaja", action: () => ch2_result(true, false) },
-      { label: "1) Pirpana 2) Calitendro 3) Karkki 4) Raaja 5) Poesia", action: () => ch2_result(true, true) },
-      { label: "1) Karkki (the name means CANDY, it wins by default)", action: () => ch2_result(false) }
-    ],
-    "CHAPTER 2 — THE HORSE YEARS");
+     <span class="dim">Tap the horses in order, from most loved to… still loved, but fifth. Each choice locks in and settles into the ranking below.</span>
+     <div class="rank-list" id="rank-list"></div>
+     <div class="btn-row" id="horse-row"></div>`,
+    null, "CHAPTER 2 — THE HORSE YEARS");
+  const horses = ["Calitendro", "Pirpana", "Karkki", "Poesia", "Raaja"];
+  const picked = [];
+  const list = document.getElementById("rank-list");
+  const row = document.getElementById("horse-row");
+  function renderList(){
+    list.innerHTML = picked.map((h, i) =>
+      `<div class="rank-item">${i+1}. <b>${h}</b></div>`).join("");
+  }
+  horses.forEach(h => {
+    const b = document.createElement("button");
+    b.className = "action-btn horse-btn";
+    b.innerHTML = "🐴 " + h;
+    b.onclick = () => {
+      picked.push(h);
+      b.style.transition = "opacity .4s, transform .4s";
+      b.style.opacity = "0";
+      b.style.transform = "scale(0.7)";
+      setTimeout(() => b.remove(), 420);
+      tone(392 + picked.length * 60, 0, 0.15, "triangle", 0.12);
+      renderList();
+      if(picked.length === horses.length){
+        setTimeout(() => {
+          S.notes++; gainXP(40); fanfare();
+          toast("🎵 Golden Note found! Horse ranking: confirmed, eternal, non-negotiable. (" + picked[0] + " takes the crown.)");
+          ch2_result();
+        }, 500);
+      }
+    };
+    row.appendChild(b);
+  });
+  cbar.style.display = "none";
 }
-function ch2_result(gold, pirpanaFirst){
-  if(gold){
-    S.notes++; gainXP(40); fanfare();
-    toast("🎵 Golden Note found! Horse ranking: confirmed, eternal, non-negotiable." + (pirpanaFirst ? " (Pirpana fans rise.)" : " (Calitendro fans rise.)"));
-  } else { gainXP(40); toast("Karkki. Named after candy. A strong and legally sound position."); }
+function ch2_result(){
   show(
     `You brush. You shovel. You laugh until your sides hurt. Somewhere between the hay bales and the manure wheelbarrow, it happens:<br><br>
      <span class="heal">ANNA joined your party!</span><br>
