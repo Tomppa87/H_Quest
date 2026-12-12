@@ -744,8 +744,11 @@ function ch5_shoes(path){
   S.notes++; gainXP(40); fanfare();
   show(
     `${flavor}<br><br>
-     Shoes: found (x2). Snack: negotiated. Toy: non-negotiable, brought anyway. Dignity: 0, as required.<br><br>
-     <span class="gold">QUEST COMPLETE: LEFT THE HOUSE.</span> <br><span class="dim">🎵 Golden Note found! Somewhere between the door and the car, a perfect little moment happened. You had to be there. She was.</span>`,
+     Shoes: found (x2). Snack: negotiated. Toy: non-negotiable, brought anyway. Dignity: 0, as required. Hands are finally on the door handle…<br><br>
+     "Oops — look, someone did a poo."<br><br>
+     Oh no. Oh no. <b>Now they both did.</b><br><br>
+     QUEST UPDATED: <b>Leave the house (v2).</b> Estimated time has been moved to "later today".<br><br>
+     <span class="gold">QUEST COMPLETE ANYWAY.</span> <br><span class="dim">🎵 Golden Note found! The house was left. Eventually. No further questions, your honor.</span>`,
     null, "CHAPTER 5 — FAMILY");
   cont(() => {
     playMelody([523,587,659,784,880,1047], 0.2, () => {}); // gentle 'Across the Stars'-flavored rising motif
