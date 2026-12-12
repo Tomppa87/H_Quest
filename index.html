@@ -435,22 +435,39 @@ function respecResult(gold, flavor){
 }
 function ch3_aunt(){
   show(
-    `And in the middle of all this — a phone call. A tiny new person has joined the extended party.<br><br>
-     You are an <b>AUNT</b> now. You will be the cool one. This is scientifically guaranteed.<br><br>
-     Somewhere, a door opens: your own door.`,
-    [{ label: "Open it. ▸", action: () => levelUp("Auntie Unlocked", "A niece/nephew has entered the world. Helena's aunt stat goes from MAX to MAXMAX.", ch3_home) }],
+    `And in the middle of all this — a phone call. The ringtone is one you know by heart.<br><br>
+     It's <b class="gold">Ansku</b>. Your older sister. <span class="dim">(Party member #1. Took your toy all those years ago. Has been quietly handing you better ones ever since.)</span><br><br>
+     Her voice does that thing it does when she's trying to sound calm. There is news. A tiny new person has joined the extended party.<br><br>
+     You are an <b>AUNT</b> now.<br><br>
+     <span class="dim">Ansku's exact words are not recorded here. But the game remembers her laughing on the phone, and Helena laughing back, and the moment being exactly the kind you don't get in material things.</span>`,
+    [{ label: "Accept the title. ▸", action: () => levelUp("AUNTIE UNLOCKED", "A niece/nephew has entered the world.<br><br>The older sister who took your toy made you an aunt. Life is long, and it is full of circles closing. She will be the cool aunt. This is scientifically guaranteed.", ch3_aunt2) }],
+    "CHAPTER 3 — STUDY MODE");
+}
+function ch3_aunt2(){
+  show(
+    `The days after the call have a new shape. There is someone small to visit, to spoil, to make faces at.<br><br>
+     And somewhere in the middle of all of it — study, fire, family news, and everything the chapter has already thrown at her — a thought forms and refuses to leave:<br><br>
+     <span class="gold">A place of her own.</span>`,
+    [{ label: "Make the call. ▸", action: ch3_home }],
     "CHAPTER 3 — STUDY MODE");
 }
 function ch3_home(){
-  gainXP(60);
-  levelUp("ACHIEVEMENT UNLOCKED: Homeowner", "Front door: hers. Mortgage: also hers. The bank celebrates too, in its own quiet way.", () => {
   show(
-    `The keys are heavier than they look. That's not the metal — that's the meaning.<br><br>
-     <span class="gold">Helena buys her own home.</span> Nobody gave it to her. Nobody carried her. The girl who asked for a pony and did not laugh when everyone else did — she built a stable of her own.<br><br>
+    `Viewings. Paperwork. A spreadsheet (an Industrial Engineer already, in spirit). Offers.<br><br>
+     And then, one ordinary day: keys.<br><br>
+     The keys are heavier than they look. That's not the metal — that's the meaning.`,
+    null, "CHAPTER 3 — STUDY MODE");
+  cont(() => {
+    gainXP(60);
+    levelUp("ACHIEVEMENT UNLOCKED: HOMEOWNER", "Front door: hers. Mortgage: also hers. The bank celebrates too, in its own quiet way.<br><br><span class='dim'>Nobody gave it to her. Nobody carried her. The girl who asked for a pony and did not laugh when everyone else did — she built a stable of her own.</span>", ch3_home2);
+  });
+}
+function ch3_home2(){
+  show(
+    `<span class="gold">Helena buys her own home.</span> The door opens. The fairy lights go up. The kettle boils.<br><br>
      ...And then, one ordinary day, there's a knock at the door. It is not a person. It is a <span class="hurt">CORPORATE ENTITY</span>.`,
     [{ label: "Answer the knock. ▸", action: ch3_boss }],
     "CHAPTER 3 — STUDY MODE");
-  });
 }
 // ---- T-R0 BOSS ----
 let bossHP = 100, helenaHP = 100, teaCount = 2;
