@@ -118,6 +118,8 @@
   .iso-wrap { display: flex; justify-content: center; margin: 14px 0 4px; }
   .iso-grid {
     display: grid; gap: 2px;
+    grid-template-columns: repeat(7, 40px);
+    grid-auto-rows: 40px;
     transform: rotateX(55deg) rotateZ(45deg);
     transform-style: preserve-3d;
   }
@@ -264,6 +266,18 @@ function titleScreen(){
       <div class="tiny-note">${S.chapter > 0 ? "Progress found. Chapter " + S.chapter + " ready." : "Best played on a phone, wrapped in a blanket."}<br>Sound on. It's worth it.</div>
     </div>`;
   document.getElementById("start").onclick = () => { ac(); ch0_intro(); };
+  // TEST SHORTCUT: tap the subtitle 5 times to jump to MOVE-IN MODE (remove before gifting)
+  let taps = 0, tapTimer = null;
+  document.querySelector(".subtitle").style.pointerEvents = "auto";
+  document.querySelector(".subtitle").onclick = () => {
+    taps++; clearTimeout(tapTimer); tapTimer = setTimeout(() => { taps = 0; }, 1200);
+    if(taps >= 5){ taps = 0; ac();
+      S.party = ["Helena","Ansku","Anna"]; S.perks = ["RESILIENT"]; S.level = 6;
+      S.chapter = 3; S.notes = 5; save();
+      updateHUD("CHAPTER 3 — MOVE-IN MODE");
+      ch3_movein();
+    }
+  };
   updateHUD("HELENA QUEST");
 }
 
