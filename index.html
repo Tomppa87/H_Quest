@@ -472,7 +472,7 @@ function ch3_aunt(){
      Her voice does that thing it does when she's trying to sound calm. There is news. A tiny new person has joined the extended party.<br><br>
      You are an <b>AUNT</b> now.<br><br>
      <span class="dim">Ansku's exact words are not recorded here. But the game remembers her laughing on the phone, and Helena laughing back, and the moment being exactly the kind you don't get in material things.</span>`,
-    [{ label: "Accept the title. ▸", action: () => levelUp("AUNTIE UNLOCKED", "A niece/nephew has entered the world.<br><br>The older sister who took your toy made you an aunt. Life is long, and it is full of circles closing. She will be the cool aunt. This is scientifically guaranteed.", ch3_aunt2) }],
+    [{ label: "Accept the title. ▸", action: () => levelUp("AUNTIE UNLOCKED", "A niece has entered the world.<br><br>The older sister who took your toy made you an aunt. Life is long, and it is full of circles closing. She will be the cool aunt. This is scientifically guaranteed.", ch3_aunt2) }],
     "CHAPTER 3 — STUDY MODE");
 }
 function ch3_aunt2(){
@@ -544,6 +544,7 @@ function bossHit(dmg, flavor){
     show(
       `<span class="gold">T-R0 IS DEFEATED.</span><br><br>
        It powers down with a sound like a printer giving up. Its final words: "employee… satisfaction… is… not… guaranteed…"<br><br>
+       <b>Hasta la vista, baby.</b><br><br>
        MAD Engine Corp files a complaint. The complaint is ignored. ${flavor}`,
       null, "CHAPTER 3 — BOSS: T-R0");
     cont(() => {
