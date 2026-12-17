@@ -266,18 +266,6 @@ function titleScreen(){
       <div class="tiny-note">${S.chapter > 0 ? "Progress found. Chapter " + S.chapter + " ready." : "Best played on a phone, wrapped in a blanket."}<br>Sound on. It's worth it.</div>
     </div>`;
   document.getElementById("start").onclick = () => { ac(); ch0_intro(); };
-  // TEST SHORTCUT: tap the subtitle 5 times to jump to MOVE-IN MODE (remove before gifting)
-  let taps = 0, tapTimer = null;
-  document.querySelector(".subtitle").style.pointerEvents = "auto";
-  document.querySelector(".subtitle").onclick = () => {
-    taps++; clearTimeout(tapTimer); tapTimer = setTimeout(() => { taps = 0; }, 1200);
-    if(taps >= 5){ taps = 0; ac();
-      S.party = ["Helena","Ansku","Anna"]; S.perks = ["RESILIENT"]; S.level = 6;
-      S.chapter = 3; S.notes = 5; save();
-      updateHUD("CHAPTER 3 — MOVE-IN MODE");
-      ch3_movein();
-    }
-  };
   updateHUD("HELENA QUEST");
 }
 
@@ -887,13 +875,7 @@ function ch6_credits(){
 
 // ============ BOOT ============
 load();
-if(location.hash === "#movein" || location.hash === "#test-movein"){
-  // TEST SHORTCUT: jump straight to MOVE-IN MODE (remove before gifting, or keep: harmless)
-  S.party = ["Helena","Ansku","Anna"]; S.perks = ["RESILIENT"]; S.level = 6;
-  S.chapter = 3; S.notes = 5;
-  updateHUD("CHAPTER 3 — MOVE-IN MODE");
-  ch3_movein();
-} else if(S.chapter >= 7){ titleScreen(); } else if(S.chapter === 0){ titleScreen(); } else {
+if(S.chapter >= 7){ titleScreen(); } else if(S.chapter === 0){ titleScreen(); } else {
   const resumes = {1:ch1_toy,2:ch2_intro,3:ch3_intro,4:ch4_intro,5:ch5_intro,6:ch6_intro};
   show(`<span class="dim">Welcome back. Resuming at Chapter ${S.chapter}.</span>`,
     [{label:"Resume game ▸", action: resumes[S.chapter] || titleScreen},
