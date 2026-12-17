@@ -955,7 +955,13 @@ function ch6_credits(){
 
 // ============ BOOT ============
 load();
-if(S.chapter >= 7){ titleScreen(); } else if(S.chapter === 0){ titleScreen(); } else {
+if(location.hash === "#movein" || location.hash === "#test-movein"){
+  // TEST SHORTCUT: jump straight to MOVE-IN MODE (remove before gifting, or keep: harmless)
+  S.party = ["Helena","Ansku","Anna"]; S.perks = ["RESILIENT"]; S.level = 6;
+  S.chapter = 3; S.notes = 5;
+  updateHUD("CHAPTER 3 — MOVE-IN MODE");
+  ch3_movein();
+} else if(S.chapter >= 7){ titleScreen(); } else if(S.chapter === 0){ titleScreen(); } else {
   const resumes = {1:ch1_toy,2:ch2_intro,3:ch3_intro,4:ch4_intro,5:ch5_intro,6:ch6_intro};
   show(`<span class="dim">Welcome back. Resuming at Chapter ${S.chapter}.</span>`,
     [{label:"Resume game ▸", action: resumes[S.chapter] || titleScreen},
