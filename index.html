@@ -790,8 +790,30 @@ function ch6_reveal(){
     `🎁 After the credits: a <b>picture book of 2026 moments</b>.<br><br>
      🎁 And two promises, redeemable in the new year:<br><br>
      <b>1) An all-expenses date night in January.</b> Music. Hotel. <b>Nana</b> on kid duty. No quiz required. (Okay, maybe a quiz.)<br><br>
-     <b>2) A cross-country skiing course.</b> Hers alone — or bring the husband, he'll arrange the babysitter and try to keep up.<br><br>
-     <span class="dim">(She likes experiences over things. The game took notes.)</span><br><br>
+     <b>2) A cross-country skiing course.</b> This one comes with a choice. Choose your game mode:<br><br>
+     <span class="dim">(She likes experiences over things. The game took notes.)</span>`,
+    [
+      { label: "🎿 SOLO QUEST — the course, just for me", action: ch6_ski_solo },
+      { label: "🎿 CO-OP MODE — bring the partner, he'll arrange the babysitter and try to keep up", action: ch6_ski_coop }
+    ],
+    "CHAPTER 6 — THIS CHRISTMAS");
+}
+function ch6_ski_solo(){
+  sfxGood();
+  show(
+    `Selected: <b>SOLO QUEST</b>.<br><br>
+     The tracks are fresh. The forest is quiet. Somewhere behind her, a partner is already researching babysitters and pretending he's not slightly relieved he doesn't have to keep up.<br><br>
+     <span class="dim">Difficulty: peaceful. Loot: clear head, cold cheeks, the good kind of tired. Requires: nothing but her.</span><br><br>
+     Hold on — the credits are rolling in. That's your cue.`,
+    [{ label: "∇ ROLL CREDITS", action: ch6_credits }],
+    "CHAPTER 6 — THIS CHRISTMAS");
+}
+function ch6_ski_coop(){
+  sfxGood();
+  show(
+    `Selected: <b>CO-OP MODE</b>.<br><br>
+     The partner is delighted, mildly terrified, and has already opened three babysitter-related tabs. He will keep up. Probably. There will be at least one fall in the snow, and it will become a family legend.<br><br>
+     <span class="dim">Difficulty: moderate. Loot: shared thermos, one family legend, hot chocolate with whipped cream. Co-op bonus: applied automatically.</span><br><br>
      Hold on — the credits are rolling in. That's your cue.`,
     [{ label: "∇ ROLL CREDITS", action: ch6_credits }],
     "CHAPTER 6 — THIS CHRISTMAS");
