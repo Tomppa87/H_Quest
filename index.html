@@ -535,118 +535,13 @@ function ch3_home(){
     null, "CHAPTER 3 — STUDY MODE");
   cont(() => {
     gainXP(60);
-    levelUp("ACHIEVEMENT UNLOCKED: HOMEOWNER", "Front door: hers. Mortgage: also hers. The bank celebrates too, in its own quiet way.<br><br><span class='dim'>Nobody gave it to her. Nobody carried her. The girl who asked for a pony and did not laugh when everyone else did — she built a stable of her own.</span>", ch3_movein);
+    levelUp("ACHIEVEMENT UNLOCKED: HOMEOWNER", "Front door: hers. Mortgage: also hers. The bank celebrates too, in its own quiet way.<br><br><span class='dim'>Nobody gave it to her. Nobody carried her. The girl who asked for a pony and did not laugh when everyone else did — she built a stable of her own.</span>", ch3_home2);
   });
-}
-// ---- MOVE-IN MODE (isometric Sims-style) ----
-function ch3_movein(){
-  let placedCount = 0;
-  show(
-    `<span class="gold">✦ MOVE-IN MODE ✦</span> <span class="dim">(Build mode unlocked. The furniture budget is… reasonable.)</span><br><br>
-     Her own apartment, isometrically yours. <span class="dim">KK</span> = kitchen, <span class="dim">OH</span> = living room, <span class="dim">MH</span> = bedroom, <span class="dim">SH</span> = bathroom.<br><br>
-     <span class="dim">Tap an item, then tap a room tile to place it. Everything she owns fits in one car trip, so this will not take long. (A certain Sims player may recognize the format.)</span>
-     <div class="iso-wrap"><div class="iso-grid" id="iso-grid"></div></div>
-     <div id="item-quip" style="min-height:20px;margin-top:8px" class="dim"></div>
-     <div class="palette" id="palette" style="margin-bottom:16px"></div>`,
-    null, "CHAPTER 3 — MOVE-IN MODE");
-  // room types: K=kitchen, O=living, M=bedroom, S=bathroom, E=entrance
-  const ISO_MAP = [
-    "KKKKMMM",
-    "KKKKMMM",
-    "KKOOOMM",
-    "KOOOOOM",
-    "SOOOOEE",
-    "SSOOOEE"
-  ];
-  const COLORS = { K: "#1e4a5f", O: "#23305e", M: "#3a2560", S: "#5e1f3d", E: "#3a3a3a" };
-  const LABELS = { "1,1": "KK", "2,3": "OH", "0,5": "MH", "5,0": "SH" };
-  // items with footprint sizes (w x h in tiles)
-  const ITEMS = [
-    { id: "piano", e: "🎹", name: "Piano", w: 2, h: 1, quip: "The piano takes the best wall. This wall is now a concert hall." },
-    { id: "sofa", e: "🛋️", name: "Sofa", w: 3, h: 1, quip: "Sofa placed. Certified nap technology installed." },
-    { id: "bed", e: "🛏️", name: "Bed", w: 3, h: 2, quip: "Bed placed. The RESILIENT perk notes it will rarely be used at full length." },
-    { id: "violin", e: "🎻", name: "Violin", w: 1, h: 1, quip: "The violin lives wherever it wants. It has chosen. Or the hand has. Same thing." },
-    { id: "shelf", e: "📚", name: "Books", w: 2, h: 1, quip: "Bookshelf placed. Minimalism intact. Books are experiences too." },
-    { id: "plant", e: "🪴", name: "Deco", w: 1, h: 1, quip: "The One Decorative Item has found its forever home. Everything else is storage." }
-  ];
-  let sel = null;
-  const grid = document.getElementById("iso-grid");
-  const tiles = []; // tiles[r][c]
-  ISO_MAP.forEach((row, r) => {
-    tiles[r] = [];
-    [...row].forEach((c, q) => {
-      const t = document.createElement("div");
-      t.className = "iso-tile";
-      t.style.background = COLORS[c];
-      t.dataset.room = c;
-      if(LABELS[r + "," + q]) t.innerHTML = '<div class="room-label">' + LABELS[r + "," + q] + "</div>";
-      t.onclick = () => {
-        if(!sel){ document.getElementById("item-quip").textContent = "Pick an item from the palette first."; return; }
-        const item = ITEMS.find(i => i.id === sel);
-        // footprint bounds check
-        const cells = [];
-        for(let dr = 0; dr < item.h; dr++){
-          for(let dc = 0; dc < item.w; dc++){
-            const rr = r + dr, cc = q + dc;
-            if(rr >= tiles.length || !tiles[rr] || cc >= tiles[rr].length || tiles[rr][cc].dataset.used || tiles[rr][cc].dataset.room !== t.dataset.room){
-              document.getElementById("item-quip").textContent = "Doesn't fit there. (Like the time the sofa met the doorframe.)";
-              return;
-            }
-            cells.push(tiles[rr][cc]);
-          }
-        }
-        cells.forEach(cl => { cl.dataset.used = "1"; cl.style.background = "rgba(255,209,102,0.18)"; });
-        const el = document.createElement("div");
-        el.className = "item";
-        el.textContent = item.e;
-        el.style.transform = "translate(-50%,-50%) rotateZ(-45deg) rotateX(-55deg)";
-        el.style.position = "absolute";
-        el.style.left = ((item.w * 42) / 2 - 21) + "px";
-        el.style.top = ((item.h * 42) / 2 - 21) + "px";
-        el.style.fontSize = (18 + Math.max(item.w, item.h) * 4) + "px";
-        t.appendChild(el);
-        tone(500 + placedCount * 60, 0, 0.12, "triangle", 0.12);
-        document.getElementById("item-quip").textContent = item.e + " " + item.quip;
-        placedCount++;
-        const pb = document.getElementById("pal-" + sel);
-        if(pb) pb.disabled = true;
-        const old = document.querySelector(".palette button.selected");
-        if(old) old.classList.remove("selected");
-        sel = null;
-        if(placedCount === ITEMS.length) setTimeout(moveInDone, 900);
-      };
-      tiles[r][q] = t;
-      grid.appendChild(t);
-    });
-  });
-  const pal = document.getElementById("palette");
-  ITEMS.forEach(it => {
-    const b = document.createElement("button");
-    b.id = "pal-" + it.id;
-    b.innerHTML = it.e + '<div class="p-name">' + it.name + "</div>";
-    b.onclick = () => {
-      const old = document.querySelector(".palette button.selected");
-      if(old) old.classList.remove("selected");
-      b.classList.add("selected");
-      sel = it.id;
-      tone(700, 0, 0.08, "triangle", 0.1);
-    };
-    pal.appendChild(b);
-  });
-  cbar.style.display = "none";
-}
-function moveInDone(){
-  S.notes++; gainXP(40); fanfare();
-  show(
-    `🎵 Golden Note found! <span class="gold">LOADOUT COMPLETE.</span><br><br>
-     Piano, sofa, bed, violin, books, and exactly one decorative item. She moves in with everything she owns, which takes one car trip. The kettle boils. The room already looks finished.<br><br>
-     <span class="dim">(Playing The Sims was, of course, research for this moment.)</span>`,
-    null, "CHAPTER 3 — MOVE-IN MODE");
-  cont(ch3_home2);
 }
 function ch3_home2(){
   show(
     `<span class="gold">Helena buys her own home.</span> The door opens. She moves in with everything she owns, which takes exactly one car trip. The kettle boils. The room already looks finished.<br><br>
+     <span class="dim">(All those hours playing The Sims were, of course, research for this exact moment. Build mode: mastered. No pool ladders were harmed.)</span><br><br>
      ...And then, one ordinary day, there's a knock at the door. It is not a person. It is a <span class="hurt">CORPORATE ENTITY</span>.`,
     [{ label: "Answer the knock. ▸", action: ch3_boss }],
     "CHAPTER 3 — STUDY MODE");
