@@ -167,13 +167,14 @@ const HEVONEN = [392,0,440,392,330,392,523,0,523,494,440,392,440,392,330,0];
 
 // ============ HUD ============
 function levelName(){ return "Lv " + S.level; }
-function updateHUD(chapterName){
+function updateHUD(chapterName, cleanTitle){
   document.getElementById("hud-chapter").textContent = chapterName || ("CHAPTER " + S.chapter);
-  document.getElementById("hud-notes").textContent = "🎵 " + S.notes;
-  document.getElementById("hud-xp").style.width = Math.min(100, (S.xp / S.xpNext) * 100) + "%";
-  document.getElementById("hud-party").innerHTML =
-    "Party: " + S.party.map(p => "<b>" + p + "</b>").join(", ") +
-    (S.perks.length ? " &nbsp;|&nbsp; Perks: " + S.perks.join(", ") : "");
+  document.getElementById("hud-notes").textContent = "🎵 " + (cleanTitle ? 0 : S.notes);
+  document.getElementById("hud-xp").style.width = cleanTitle ? "0%" : Math.min(100, (S.xp / S.xpNext) * 100) + "%";
+  document.getElementById("hud-party").innerHTML = cleanTitle
+    ? "Party: Helena"
+    : "Party: " + S.party.map(p => "<b>" + p + "</b>").join(", ") +
+      (S.perks.length ? " &nbsp;|&nbsp; Perks: " + S.perks.join(", ") : "");
 }
 function gainXP(amount){
   S.xp += amount;
@@ -234,7 +235,7 @@ function titleScreen(){
       <div class="tiny-note">${S.chapter > 0 ? "Progress found. Chapter " + S.chapter + " ready." : "Best played on a phone, wrapped in a blanket."}<br>Sound on. It's worth it.</div>
     </div>`;
   document.getElementById("start").onclick = () => { ac(); ch0_intro(); };
-  updateHUD("HELENA QUEST");
+  updateHUD("HELENA QUEST", true);
 }
 
 // ---- CHAPTER 0 ----
